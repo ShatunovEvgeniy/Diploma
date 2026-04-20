@@ -1,0 +1,70 @@
+# === FILE: configs/augmentations.yaml ===
+# Configuration for Data Augmentation Pipeline
+
+# Mosaic augmentation
+mosaic:
+  enabled: true
+  prob: 0.5  # Probability of applying mosaic
+
+# HSV color augmentation
+hsv:
+  enabled: true
+  h_gain: 0.015  # Hue gain
+  s_gain: 0.7    # Saturation gain
+  v_gain: 0.4    # Value gain
+
+# Geometric transformations
+geometry:
+  # Rotation
+  degrees: 15.0  # Rotation range in degrees (±)
+  # Scaling
+  scale: [0.5, 1.5]  # Scale range (min, max)
+  # Translation
+  translate: 0.1  # Translation as fraction of image size
+  # Shear
+  shear: 10.0  # Shear angle in degrees
+
+# Flipping
+flip:
+  lr: true  # Horizontal flip
+  ud: false  # Vertical flip
+  prob: 0.5  # Probability of flipping
+
+# Noise and blur
+noise:
+  enabled: true
+  prob: 0.3  # Probability of applying noise
+  types:
+    - gaussian_noise
+    - gaussian_blur
+  gaussian_noise:
+    std_range: [0.0, 0.1]
+  gaussian_blur:
+    kernel_size: [3, 7]  # Odd numbers only
+    sigma_range: [0.1, 2.0]
+
+# Cutout / Random erasing
+cutout:
+  enabled: false
+  prob: 0.2
+  n_holes: 3
+  hole_size: [0.05, 0.15]  # As fraction of image size
+
+# MixUp augmentation
+mixup:
+  enabled: false
+  prob: 0.3
+  alpha: 1.0
+
+# General settings
+general:
+  # Apply augmentations consistently within an episode
+  episodic_consistent: true
+  # Image normalization
+  normalize: true
+  mean: [0.485, 0.456, 0.406]  # ImageNet mean
+  std: [0.229, 0.224, 0.225]   # ImageNet std
+  # Input size
+  input_size: 640
+  # Interpolation mode
+  interpolation: "bilinear"

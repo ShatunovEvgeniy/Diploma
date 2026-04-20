@@ -1,0 +1,79 @@
+# === FILE: configs/standard_train.yaml ===
+# Configuration for Standard YOLOv5 Dual-Head Training
+
+# Experiment settings
+experiment_name: "standard_aod4"
+seed: 42
+device: "cuda"
+mixed_precision: true
+
+# Dataset settings
+dataset:
+  root_dir: "./data/AOD4"
+  train_split: "train"
+  val_split: "val"
+  test_split: "test"
+  input_size: 640
+  classes: ["airplane", "helicopter", "drone", "bird"]
+  use_base_only: false
+
+# Model settings
+model:
+  backbone: "yolov5m"
+  feature_dim: 256
+  pretrained: true
+  pretrained_weights: null
+
+# Optimizer settings
+optimizer:
+  type: "AdamW"
+  lr: 0.001
+  weight_decay: 0.0005
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# Learning rate scheduler
+scheduler:
+  type: "cosine"
+  T_max: 100
+  eta_min: 0.0001
+  warmup_epochs: 5
+  warmup_lr: 0.0001
+
+# Training settings
+training:
+  batch_size: 16
+  epochs: 100
+  num_workers: 8
+  pin_memory: true
+  gradient_clip: 1.0
+  early_stopping:
+    enabled: true
+    patience: 10
+    monitor: "mAP@0.5"
+    mode: "max"
+
+# Loss weights
+loss:
+  lambda_obj: 1.0
+  lambda_cls: 1.0
+  lambda_box: 1.0
+  obj_threshold: 0.25
+
+# Validation settings
+validation:
+  freq: 1  # validate every N epochs
+  iou_thresholds: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+  eval_modes: ["mAP@0.5", "mAP@0.5:0.95"]
+
+# Logging settings
+logging:
+  tensorboard: true
+  wandb: false
+  log_freq: 100
+  save_freq: 10
+  checkpoint_dir: "./checkpoints/standard"
+
+# Augmentation reference (see augmentations.yaml)
+augmentations:
+  config_file: "./configs/augmentations.yaml"
