@@ -1,0 +1,92 @@
+# === FILE: configs/fsl_meta_train.yaml ===
+# Configuration for Few-Shot Meta-Training with Episodic Learning
+
+# Experiment settings
+experiment_name: "fsl_meta_aod4"
+seed: 42
+device: "cuda"
+mixed_precision: true
+
+# Dataset settings
+dataset:
+  root_dir: "./data/AOD4"
+  train_split: "train"
+  val_split: "val"
+  test_split: "test"
+  input_size: 640
+  base_classes: ["airplane", "helicopter"]
+  novel_classes: ["drone", "bird"]
+  use_base_only: true
+
+# Model settings
+model:
+  backbone: "yolov5m"
+  feature_dim: 256
+  pretrained: true
+  pretrained_weights: null
+  freeze_backbone: false
+
+# Episodic training settings
+episodic:
+  # N-way K-shot configuration for meta-training
+  ways: [2, 4]  # Number of classes per episode
+  shots: [1, 5, 10]  # Number of support examples per class
+  query_per_class: 15  # Number of query examples per class
+  episodes_per_epoch: 100  # Number of episodes per training epoch
+  val_episodes: 50  # Number of episodes for validation
+
+# Optimizer settings
+optimizer:
+  type: "AdamW"
+  lr: 0.001
+  weight_decay: 0.0005
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# Learning rate scheduler
+scheduler:
+  type: "cosine"
+  T_max: 100
+  eta_min: 0.0001
+  warmup_epochs: 5
+  warmup_lr: 0.0001
+
+# Training settings
+training:
+  batch_size: 1  # Episode-based, so batch_size is effectively 1
+  epochs: 100
+  num_workers: 4
+  pin_memory: true
+  gradient_clip: 1.0
+  early_stopping:
+    enabled: true
+    patience: 15
+    monitor: "meta_val_loss"
+    mode: "min"
+
+# Loss weights for FSL
+loss:
+  lambda_obj: 1.0
+  lambda_box: 1.0
+  lambda_proto: 0.5
+  obj_threshold: 0.25
+  proto_temperature: 1.0
+
+# Validation settings
+validation:
+  freq: 10  # validate every N epochs
+  iou_thresholds: [0.5, 0.75]
+  eval_modes: ["mAP@0.5", "meta_accuracy"]
+
+# Logging settings
+logging:
+  tensorboard: true
+  wandb: false
+  log_freq: 10
+  save_freq: 10
+  checkpoint_dir: "./checkpoints/fsl_meta"
+
+# Augmentation reference (see augmentations.yaml)
+augmentations:
+  config_file: "./configs/augmentations.yaml"
+  episodic_consistent: true  # Apply same augmentation to support/query in episode

@@ -1,0 +1,52 @@
+# === FILE: configs/fsl_adaptation.yaml ===
+# Configuration for Few-Shot Adaptation to Novel Classes
+
+# Experiment settings
+experiment_name: "fsl_adaptation_aod4"
+seed: 42
+device: "cpu"  # Adaptation can run on CPU for efficiency
+mixed_precision: false
+
+# Dataset settings
+dataset:
+  root_dir: "./data/AOD4"
+  test_split: "test"
+  input_size: 640
+  base_classes: ["airplane", "helicopter"]
+  novel_classes: ["drone", "bird"]
+
+# Model settings
+model:
+  backbone: "yolov5m"
+  feature_dim: 256
+  meta_checkpoint: "./checkpoints/fsl_meta/encoder_meta_checkpoint.pt"
+
+# Adaptation settings
+adaptation:
+  # Shot configurations to evaluate
+  shots: [1, 5, 10]
+  # Number of repetitions for statistical validity
+  n_runs: 10
+  # Timeout check for adaptation time (target < 1 second)
+  timeout_check: true
+  timeout_threshold: 1.0  # seconds
+  
+# Evaluation settings
+evaluation:
+  iou_thresholds: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+  confidence_threshold: 0.25
+  nms_threshold: 0.45
+  max_detections: 300
+
+# Output settings
+output:
+  save_prototypes: true
+  prototype_format: "pt"  # or "json"
+  results_dir: "./results"
+  figures_dir: "./results/figures"
+  tables_dir: "./results/tables"
+
+# Logging
+logging:
+  verbose: true
+  save_predictions: true
